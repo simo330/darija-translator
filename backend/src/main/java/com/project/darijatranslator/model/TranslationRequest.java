@@ -1,0 +1,14 @@
+package com.project.darijatranslator.model;
+
+public class TranslationRequest {
+    private String text;
+    private String sourceLang;
+
+    public TranslationRequest() {}
+
+    public String getText() { return text; }
+    public void setText(String text) { this.text = text; }
+
+    public String getSourceLang() { return sourceLang; }
+    public void setSourceLang(String sourceLang) { this.sourceLang = sourceLang; }
+}

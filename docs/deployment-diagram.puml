@@ -1,0 +1,34 @@
+@startuml
+title Deployment Diagram - Darija Translator
+
+node "Client side" {
+  node "Chrome browser" {
+    artifact "Chrome extension (Manifest V3, side panel)" as ext
+  }
+  node "PHP server (php -S :8000)" {
+    artifact "index.php" as php
+  }
+  node "Python runtime" {
+    artifact "translator_client.py (Tkinter)" as py
+  }
+  node "Phone / emulator" {
+    artifact "React Native (Expo) app" as rn
+  }
+}
+
+node "Server side" {
+  node "Spring Boot + embedded Tomcat (:8080)" {
+    artifact "darija-translator.jar\n(Jersey + auth filter)" as svc
+  }
+}
+
+cloud "Google" {
+  node "Gemini API" as gem
+}
+
+ext --> svc : HTTP POST /api/translator/translate\nBasic Auth
+php --> svc : HTTP POST + Basic Auth
+py  --> svc : HTTP POST + Basic Auth
+rn  --> svc : HTTP POST + Basic Auth
+svc --> gem : HTTPS (x-goog-api-key)
+@enduml

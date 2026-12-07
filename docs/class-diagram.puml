@@ -1,0 +1,58 @@
+@startuml
+title Class Diagram - Darija Translator
+skinparam classAttributeIconSize 0
+
+package "com.project.darijatranslator.resource" {
+  class TranslatorResource {
+    -translationService : GeminiTranslationService
+    +translate(request : TranslationRequest) : Response
+  }
+}
+package "com.project.darijatranslator.service" {
+  class GeminiTranslationService {
+    -apiKey : String
+    -apiUrl : String
+    -httpClient : HttpClient
+    -objectMapper : ObjectMapper
+    +translateToDarija(text : String, sourceLang : String) : String
+  }
+}
+package "com.project.darijatranslator.model" {
+  class TranslationRequest {
+    -text : String
+    -sourceLang : String
+  }
+  class TranslationResponse {
+    -originalText : String
+    -translatedText : String
+    -targetLanguage : String
+  }
+}
+package "com.project.darijatranslator.filter" {
+  class AuthenticationFilter {
+    +filter(ctx : ContainerRequestContext) : void
+  }
+  class CorsFilter {
+    +filter(req, res) : void
+  }
+}
+package "com.project.darijatranslator.config" {
+  class JerseyConfig {
+    +JerseyConfig()
+  }
+}
+interface ContainerRequestFilter <<Jakarta REST>>
+interface ContainerResponseFilter <<Jakarta REST>>
+class ResourceConfig <<Jersey>>
+
+JerseyConfig --|> ResourceConfig
+JerseyConfig ..> TranslatorResource : registers
+JerseyConfig ..> AuthenticationFilter : registers
+JerseyConfig ..> CorsFilter : registers
+AuthenticationFilter ..|> ContainerRequestFilter
+CorsFilter ..|> ContainerResponseFilter
+AuthenticationFilter ..> TranslatorResource : protects (HTTP Basic)
+TranslatorResource --> GeminiTranslationService : uses
+TranslatorResource ..> TranslationRequest : receives
+TranslatorResource ..> TranslationResponse : returns
+@enduml
